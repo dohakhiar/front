@@ -1,0 +1,120 @@
+<div class="waiting-time-analysis">
+  <!-- Filters Row -->
+  <div class="filters-row">
+    <div class="filter-item">
+      <label>BRANCHE</label>
+      <select (change)="applyFilters()">
+        <option value="all">Toutes les branches</option>
+        <option *ngFor="let branch of branches" [value]="branch.id">{{ branch.nameL1 }}</option>
+      </select>
+    </div>
+    <div class="filter-item">
+      <label>SERVICE</label>
+      <select (change)="applyFilters()">
+        <option value="all">Tous les services</option>
+        <option *ngFor="let service of services" [value]="service.id">{{ service.nameL1 }}</option>
+      </select>
+    </div>
+    <div class="filter-item">
+      <label>PÉRIODE</label>
+      <div class="date-range">
+        <input type="date" [(ngModel)]="startDate" (change)="applyFilters()">
+        <span>→</span>
+        <input type="date" [(ngModel)]="endDate" (change)="applyFilters()">
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des données...</p>
+  </div>
+
+  <div *ngIf="!loading && dashboardData" class="dashboard-content">
+
+    <!-- KPI Cards Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon">⏱️</div>
+        <div class="kpi-value">{{ avgWaitingTime | number:'1.1-1' }} min</div>
+        <div class="kpi-label">ATTENTE MOYENNE</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-value">{{ transactionsLast24h | number }}</div>
+        <div class="kpi-label">TICKETS 24h</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🎯</div>
+        <div class="kpi-value">{{ (100 - (avgWaitingTime * 5)) | number:'1.0-0' }}%</div>
+        <div class="kpi-label">SERVICE LEVEL</div>
+      </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="charts-grid">
+
+      <!-- Chart 1: Waiting Time Distribution -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>📊 Distribution temps d'attente</h3>
+          <span class="chart-info">Dernières 24h</span>
+        </div>
+        <div class="distribution-list">
+          <div *ngFor="let item of waitingDistribution" class="distribution-item">
+            <span class="dist-range">{{ item.range }}</span>
+            <div class="dist-bar-bg">
+              <div class="dist-bar" [style.width]="item.value + '%'" [style.background]="item.color"></div>
+            </div>
+            <span class="dist-percent">{{ item.value | number:'1.0-0' }}%</span>
+          </div>
+        </div>
+        <div class="chart-insight" *ngIf="waitingDistribution[0]?.value > 50">
+          💡 <span>Plus de 50% des clients servis en moins de 5 minutes</span>
+        </div>
+      </div>
+
+      <!-- Chart 2: Waiting Time by Service -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>⏱️ Temps d'attente par service</h3>
+          <span class="chart-info">Top services</span>
+        </div>
+        <div class="service-list">
+          <div *ngFor="let service of waitingTimeByService" class="service-item">
+            <span class="service-name">{{ service.name }}</span>
+            <div class="service-bar-bg">
+              <div class="service-bar" [style.width]="(service.waitingTime / 30) * 100 + '%'"></div>
+            </div>
+            <span class="service-value">{{ service.waitingTime | number:'1.1-1' }} min</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 3: Waiting Time by Branch -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>🏢 Temps d'attente par branche</h3>
+          <span class="chart-info">Comparaison</span>
+        </div>
+        <div class="branch-list">
+          <div *ngFor="let branch of waitingTimeByBranch" class="branch-item">
+            <span class="branch-name">{{ branch.name }}</span>
+            <div class="branch-bar-bg">
+              <div class="branch-bar" [style.width]="(branch.waitingTime / 30) * 100 + '%'"></div>
+            </div>
+            <span class="branch-value">{{ branch.waitingTime | number:'1.1-1' }} min</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Info -->
+    <div class="live-info">
+      <div class="live-dot"></div>
+      <span>Données temps réel</span>
+      <span class="live-interval">🔄 Màj 30s</span>
+      <span class="live-time">{{ currentTime | date:'HH:mm:ss' }}</span>
+    </div>
+  </div>
+</div>

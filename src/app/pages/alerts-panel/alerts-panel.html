@@ -1,0 +1,97 @@
+<div class="alerts-panel">
+
+  <!-- Filters -->
+  <div class="filters-row">
+    <div class="filter-item">
+      <label>Branche</label>
+      <select [(ngModel)]="selectedBranch" (change)="applyFilters()">
+        <option value="all">Toutes</option>
+        <option *ngFor="let branch of branches" [value]="branch.nameL1">
+          {{ branch.nameL1 }}
+        </option>
+      </select>
+    </div>
+
+    <div class="filter-item">
+      <label>Type</label>
+      <select [(ngModel)]="selectedType" (change)="applyFilters()">
+        <option value="all">Tous</option>
+        <option value="error">Critique</option>
+        <option value="warning">Attention</option>
+      </select>
+    </div>
+
+    <button class="mark-all-btn" (click)="markAllAsRead()" [disabled]="unreadAlerts === 0">
+      <i data-lucide="check"></i>
+      Tout marquer
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <i data-lucide="bell"></i>
+      <h2>{{ totalAlerts }}</h2>
+      <p>Total</p>
+    </div>
+
+    <div class="stat-card">
+      <i data-lucide="mail-open"></i>
+      <h2>{{ unreadAlerts }}</h2>
+      <p>Non lues</p>
+    </div>
+
+    <div class="stat-card">
+      <i data-lucide="check-circle"></i>
+      <h2>{{ readAlerts }}</h2>
+      <p>Lues</p>
+    </div>
+
+    <div class="stat-card error">
+      <i data-lucide="alert-circle"></i>
+      <h2>{{ errorAlerts }}</h2>
+      <p>Critiques</p>
+    </div>
+
+    <div class="stat-card warning">
+      <i data-lucide="alert-triangle"></i>
+      <h2>{{ warningAlerts }}</h2>
+      <p>Attention</p>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alerts-list">
+    <div *ngFor="let alert of getFilteredAlerts()"
+         class="alert-card"
+         [class.error]="alert.type === 'error'"
+         [class.warning]="alert.type === 'warning'"
+         [class.read]="alert.isRead">
+
+      <div class="alert-icon">
+        <i [attr.data-lucide]="alert.type === 'error' ? 'alert-circle' : 'alert-triangle'"></i>
+      </div>
+
+      <div class="alert-content">
+        <div class="alert-header">
+          <span class="alert-type">{{ alert.type }}</span>
+          <span class="alert-time">{{ getTimeAgo(alert.createdAt) }}</span>
+        </div>
+
+        <h3>{{ alert.title }}</h3>
+        <p>{{ alert.message }}</p>
+
+        <div class="alert-footer">
+          <span><i data-lucide="ticket"></i> {{ alert.ticketNumber }}</span>
+          <span><i data-lucide="clock"></i> {{ alert.waitingMinutes }} min</span>
+
+          <button *ngIf="!alert.isRead" (click)="markAsRead(alert.id)">
+            Marquer
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

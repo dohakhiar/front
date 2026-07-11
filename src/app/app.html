@@ -1,0 +1,41 @@
+<div class="app-container">
+  <!-- Top Navigation Bar -->
+  <header class="top-nav">
+    <div class="logo">
+      <span class="logo-text">CVM</span>
+      <span class="logo-badge">Dashboard</span>
+    </div>
+
+    <nav class="nav-menu">
+      <a routerLink="/executive-overview" routerLinkActive="active" class="nav-item">
+        <span class="nav-text">Executive Overview</span>
+      </a>
+      <a routerLink="/employee-performance" routerLinkActive="active" class="nav-item">
+        <span class="nav-text">Employee Performance</span>
+      </a>
+      <a routerLink="/branch-performance" routerLinkActive="active" class="nav-item">
+        <span class="nav-text">Branch Performance</span>
+      </a>
+      <a routerLink="/waiting-time-analysis" routerLinkActive="active" class="nav-item">
+        <span class="nav-text">Waiting Time Analysis</span>
+      </a>
+      <a routerLink="/alerts" routerLinkActive="active" class="nav-item">
+        <span class="nav-text">Alerts</span>
+        <span *ngIf="unreadAlerts > 0" class="badge">{{ unreadAlerts }}</span>
+      </a>
+    </nav>
+
+    <div class="user-menu">
+      <button class="theme-toggle" (click)="toggleTheme()">
+        <span class="theme-icon">{{ isDarkMode ? '☀️' : '🌙' }}</span>
+        <span class="theme-text">{{ isDarkMode ? 'Light' : 'Dark' }}</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="page-container">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,22 @@
+<div class="card h-100 border-0 shadow-sm rounded-4"
+     [ngClass]="{
+       'card-small': size === 'small',
+       'card-medium': size === 'medium',
+       'card-large': size === 'large'
+     }">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <span class="text-muted text-uppercase small fw-bold">{{ kpi.label }}</span>
+      <i class="bi" [ngClass]="kpi.icon || 'bi-info-circle'"
+         [style.color]="kpi.color || '#6c757d'"></i>
+    </div>
+    <div class="d-flex align-items-baseline">
+      <h2 class="mb-0 fw-bold me-2">{{ kpi.value }}</h2>
+      <span class="text-muted small">{{ kpi.unit }}</span>
+    </div>
+    <div *ngIf="showTrend && kpi.trend" class="mt-2" [ngClass]="getTrendClass()">
+      <i class="bi me-1" [ngClass]="getTrendIcon()"></i>
+      <span>{{ Math.abs(kpi.trend) }}% vs hier</span>
+    </div>
+  </div>
+</div>

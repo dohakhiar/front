@@ -1,0 +1,20 @@
+<header class="app-header">
+  <div class="logo">
+    <h1>CVM Dashboard</h1>
+  </div>
+
+  <div class="status-bar">
+    <div class="connection-status" [class.connected]="isConnected">
+      <span class="status-dot"></span>
+      {{ isConnected ? 'Real-time' : 'Connecting...' }}
+    </div>
+
+    <div class="last-update">
+      Last update: {{ lastUpdateTime }}
+    </div>
+
+    <button class="refresh-btn" (click)="onRefresh()">
+      🔄 Refresh
+    </button>
+  </div>
+</header>

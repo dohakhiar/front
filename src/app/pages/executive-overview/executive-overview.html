@@ -1,0 +1,206 @@
+<div class="executive-overview">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="title-section">
+      <h1>Executive Overview</h1>
+      <div class="date-display">{{ currentTime | date:'dd/MM/yyyy HH:mm' }}</div>
+    </div>
+    <div class="period-selector">
+      <button class="period-btn" [class.active]="selectedPeriod === 'hour'" (click)="setPeriod('hour')">Hour</button>
+      <button class="period-btn" [class.active]="selectedPeriod === 'day'" (click)="setPeriod('day')">Day</button>
+      <button class="period-btn" [class.active]="selectedPeriod === 'week'" (click)="setPeriod('week')">Week</button>
+      <button class="period-btn" [class.active]="selectedPeriod === 'month'" (click)="setPeriod('month')">Month</button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="filter-group">
+      <label>BRANCHE</label>
+      <select [(ngModel)]="selectedBranch" (change)="applyFilters()">
+        <option value="all">Toutes les branches</option>
+        <option *ngFor="let branch of branches" [value]="branch.id">{{ branch.nameL1 }}</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>SERVICE</label>
+      <select [(ngModel)]="selectedService" (change)="applyFilters()">
+        <option value="all">Tous les services</option>
+        <option *ngFor="let service of services" [value]="service.id">{{ service.nameL1 }}</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>PÉRIODE</label>
+      <div class="date-range">
+        <input type="date" [(ngModel)]="startDate" (change)="applyFilters()">
+        <span>→</span>
+        <input type="date" [(ngModel)]="endDate" (change)="applyFilters()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement des données...</p>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div *ngIf="!loading && data" class="dashboard-content">
+
+    <!-- KPI Row - Style like image -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-value">{{ data.totalTransactions | number }}</div>
+        <div class="kpi-label">TOTAL ARRIVÉS</div>
+        <div class="kpi-trend up">+12.4%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">{{ (data.totalTransactions * 0.92) | number:'1.0-0' }}</div>
+        <div class="kpi-label">TOTAL SERVIS</div>
+        <div class="kpi-trend up">+7.2%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">{{ (data.totalTransactions * 0.08) | number:'1.0-0' }}</div>
+        <div class="kpi-label">NON SERVIS</div>
+        <div class="kpi-trend down">-5.4%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">{{ data.avgWaitingMinutes | number:'1.1-1' }}</div>
+        <div class="kpi-label">TEMPS D'ATTENTE</div>
+        <div class="kpi-trend up">+12.4%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">{{ data.avgServiceMinutes | number:'1.1-1' }}</div>
+        <div class="kpi-label">TEMPS SERVICE</div>
+        <div class="kpi-trend down">-3.2%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">{{ data.totalAlerts }}</div>
+        <div class="kpi-label">ALERTES</div>
+        <div class="kpi-sub">Non lues: {{ data.unreadAlerts }}</div>
+      </div>
+    </div>
+
+    <!-- Two Column Layout like image -->
+    <div class="two-columns">
+
+      <!-- Left Column: Service Distribution -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Répartition par service</h3>
+          <span class="chart-badge">SESSIONS</span>
+        </div>
+        <div class="scrollable-list">
+          <div *ngFor="let service of ticketsByService" class="list-item">
+            <div class="item-info">
+              <span class="item-name">{{ service.name }}</span>
+              <span class="item-value">{{ service.value | number }}</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width]="service.percentage + '%'" [style.backgroundColor]="service.color"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Waiting Time Distribution -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Distribution temps d'attente</h3>
+          <span class="chart-badge">USERS BY DEVICES</span>
+        </div>
+        <div class="device-stats">
+          <div class="device-item">
+            <span class="device-name">0-5 min</span>
+            <div class="device-bar-bg">
+              <div class="device-bar" [style.width]="getDevicePercent('0-5 min') + '%'" style="background: #3b82f6"></div>
+            </div>
+            <span class="device-percent">{{ getDevicePercent('0-5 min') }}%</span>
+          </div>
+          <div class="device-item">
+            <span class="device-name">5-10 min</span>
+            <div class="device-bar-bg">
+              <div class="device-bar" [style.width]="getDevicePercent('5-10 min') + '%'" style="background: #10b981"></div>
+            </div>
+            <span class="device-percent">{{ getDevicePercent('5-10 min') }}%</span>
+          </div>
+          <div class="device-item">
+            <span class="device-name">10-15 min</span>
+            <div class="device-bar-bg">
+              <div class="device-bar" [style.width]="getDevicePercent('10-15 min') + '%'" style="background: #f59e0b"></div>
+            </div>
+            <span class="device-percent">{{ getDevicePercent('10-15 min') }}%</span>
+          </div>
+          <div class="device-item">
+            <span class="device-name">15-20 min</span>
+            <div class="device-bar-bg">
+              <div class="device-bar" [style.width]="getDevicePercent('15-20 min') + '%'" style="background: #ef4444"></div>
+            </div>
+            <span class="device-percent">{{ getDevicePercent('15-20 min') }}%</span>
+          </div>
+          <div class="device-item">
+            <span class="device-name">20+ min</span>
+            <div class="device-bar-bg">
+              <div class="device-bar" [style.width]="getDevicePercent('20+ min') + '%'" style="background: #8b5cf6"></div>
+            </div>
+            <span class="device-percent">{{ getDevicePercent('20+ min') }}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Third Row: Branch Comparison -->
+    <div class="branch-row">
+      <div class="branch-card">
+        <div class="branch-header">
+          <h3>Temps d'attente par branche</h3>
+          <span class="branch-badge">LAST WEEK</span>
+        </div>
+        <div class="branch-list">
+          <div *ngFor="let branch of waitingTimeByBranch" class="branch-item">
+            <span class="branch-name">{{ branch.name }}</span>
+            <div class="branch-bar-bg">
+              <div class="branch-bar" [style.width]="(branch.value / 30) * 100 + '%'"></div>
+            </div>
+            <span class="branch-value">{{ branch.value | number:'1.1-1' }} min</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <a href="#" class="view-link">VIEW FULL REPORT →</a>
+        </div>
+      </div>
+      <div class="branch-card">
+        <div class="branch-header">
+          <h3>Temps service par branche</h3>
+          <span class="branch-badge">GOAL OVERVIEW</span>
+        </div>
+        <div class="branch-list">
+          <div *ngFor="let branch of serviceTimeByBranch" class="branch-item">
+            <span class="branch-name">{{ branch.name }}</span>
+            <div class="branch-bar-bg">
+              <div class="branch-bar service" [style.width]="(branch.value / 15) * 100 + '%'"></div>
+            </div>
+            <span class="branch-value">{{ branch.value | number:'1.1-1' }} min</span>
+          </div>
+        </div>
+        <div class="goal-stats">
+          <div class="goal-item">
+            <span class="goal-value">{{ slaValue | number:'1.1-1' }}%</span>
+            <span class="goal-label">Service Level</span>
+          </div>
+          <div class="goal-item">
+            <span class="goal-value">{{ slaTarget }}%</span>
+            <span class="goal-label">Objectif</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Refresh -->
+    <div class="footer-refresh">
+      <button class="btn-refresh" (click)="manualRefresh()" [disabled]="loading">⟳ Refresh</button>
+      <span class="refresh-note">Auto-refresh every 30 seconds</span>
+    </div>
+  </div>
+</div>

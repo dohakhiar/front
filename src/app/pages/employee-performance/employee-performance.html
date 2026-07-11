@@ -1,0 +1,237 @@
+<div class="employee-performance">
+  <!-- Filters Row -->
+  <div class="filters-row">
+    <div class="filter-item">
+      <label>BRANCHE</label>
+      <select [(ngModel)]="selectedBranch" (change)="applyFilters()">
+        <option value="all">Toutes les branches</option>
+        <option *ngFor="let branch of branches" [value]="branch.id">{{ branch.nameL1 }}</option>
+      </select>
+    </div>
+    <div class="filter-item">
+      <label>PÉRIODE</label>
+      <div class="date-range">
+        <input type="date" value="2022-01-01" disabled>
+        <span>→</span>
+        <input type="date" value="2026-12-31" disabled>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des données employés...</p>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div *ngIf="!loading" class="dashboard-content">
+
+    <!-- KPI Cards Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon">👥</div>
+        <div class="kpi-value">{{ employeeStats.totalEmployees || 0 }}</div>
+        <div class="kpi-label">EMPLOYÉS TOTAUX</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">✅</div>
+        <div class="kpi-value">{{ employeeStats.activeEmployees || 0 }}</div>
+        <div class="kpi-label">ACTIFS AUJOURD'HUI</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🏆</div>
+        <div class="kpi-value">{{ getTopTickets() }}</div>
+        <div class="kpi-label">TOP EMPLOYÉ (TICKETS)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">⚡</div>
+        <div class="kpi-value">{{ getTopServiceTime() }}</div>
+        <div class="kpi-label">TEMP SERVICE MOYEN</div>
+      </div>
+    </div>
+
+    <!-- Two Columns Layout -->
+    <div class="two-columns">
+
+      <!-- Left Column: Top Employees & Activity Distribution -->
+      <div class="left-column">
+
+        <!-- Top Employees Card -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3>🏆 Top employés par tickets servis</h3>
+            <span class="chart-info">Performance</span>
+          </div>
+          <div class="top-employees-list">
+            <div *ngFor="let emp of topEmployees; let i = index"
+                 class="employee-rank-item"
+                 [class.selected]="selectedEmployee?.id === emp.id"
+                 (click)="selectEmployee(emp)">
+              <div class="rank-badge" [class.gold]="i === 0" [class.silver]="i === 1" [class.bronze]="i === 2">
+                {{ i + 1 }}
+              </div>
+              <div class="employee-info">
+                <div class="employee-name">{{ emp.name }}</div>
+                <div class="employee-dept">{{ emp.departmentName || 'Général' }}</div>
+              </div>
+              <div class="employee-stats">
+                <div class="stat-badge">
+                  <span class="stat-icon">🎫</span>
+                  <span class="stat-value">{{ emp.ticketsServed }}</span>
+                </div>
+                <div class="stat-badge">
+                  <span class="stat-icon">⏱️</span>
+                  <span class="stat-value">{{ emp.avgServiceTime | number:'1.1-1' }} min</span>
+                </div>
+              </div>
+              <div class="performance-indicator"
+                   [style.backgroundColor]="getPerformanceColor(emp.ticketsServed)">
+                {{ getPerformanceLevel(emp.ticketsServed) }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Distribution Card -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3>📊 Répartition des activités</h3>
+            <span class="chart-info">État actuel</span>
+          </div>
+          <div class="activity-list">
+            <div *ngFor="let activity of activityDistribution" class="activity-item">
+              <div class="activity-icon">{{ activity.icon }}</div>
+              <div class="activity-info">
+                <div class="activity-name">{{ activity.type }}</div>
+                <div class="activity-count">{{ activity.count }} employés</div>
+              </div>
+              <div class="activity-bar-bg">
+                <div class="activity-bar"
+                     [style.width]="getActivityPercent(activity.count) + '%'"
+                     [style.backgroundColor]="activity.color"></div>
+              </div>
+              <div class="activity-percent">
+                {{ getActivityPercent(activity.count) | number:'1.1-1' }}%
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Selected Employee Details -->
+      <div class="right-column">
+        <div class="chart-card employee-detail-card" *ngIf="selectedEmployee; else noSelection">
+          <div class="chart-header">
+            <h3>👤 Détails performance</h3>
+            <span class="chart-info">{{ selectedEmployee.name }}</span>
+          </div>
+
+          <div class="employee-detail">
+            <div class="detail-avatar">
+              <div class="avatar-initials">{{ selectedEmployee.name.charAt(0) }}</div>
+            </div>
+            <div class="detail-info">
+              <div class="detail-name">{{ selectedEmployee.name }}</div>
+              <div class="detail-login">{{ selectedEmployee.loginName }}</div>
+              <div class="detail-dept">{{ selectedEmployee.departmentName || 'Département général' }}</div>
+            </div>
+          </div>
+
+          <div class="detail-stats-grid">
+            <div class="detail-stat">
+              <div class="detail-stat-value">{{ selectedEmployee.ticketsServed }}</div>
+              <div class="detail-stat-label">Tickets servis</div>
+            </div>
+            <div class="detail-stat">
+              <div class="detail-stat-value">{{ selectedEmployee.avgServiceTime | number:'1.1-1' }}</div>
+              <div class="detail-stat-label">Temps service (min)</div>
+            </div>
+            <div class="detail-stat">
+              <div class="detail-stat-value">{{ selectedEmployee.avgCustomerWait | number:'1.1-1' }}</div>
+              <div class="detail-stat-label">Attente client (min)</div>
+            </div>
+            <div class="detail-stat">
+              <div class="detail-stat-value" [style.color]="getPerformanceColor(selectedEmployee.ticketsServed)">
+                {{ getPerformanceLevel(selectedEmployee.ticketsServed) }}
+              </div>
+              <div class="detail-stat-label">Performance</div>
+            </div>
+          </div>
+
+          <div class="performance-meter">
+            <div class="meter-label">Productivité</div>
+            <div class="meter-bar-bg">
+              <div class="meter-bar"
+                   [style.width]="getProductivityPercent(selectedEmployee.ticketsServed) + '%'"
+                   [style.backgroundColor]="getPerformanceColor(selectedEmployee.ticketsServed)"></div>
+            </div>
+            <div class="meter-value">{{ getProductivityPercent(selectedEmployee.ticketsServed) | number:'1.0-0' }}%</div>
+          </div>
+        </div>
+
+        <ng-template #noSelection>
+          <div class="chart-card empty-detail">
+            <div class="empty-icon">👆</div>
+            <h3>Sélectionnez un employé</h3>
+            <p>Cliquez sur un employé dans la liste à gauche pour voir ses détails</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- All Employees Table - TOUS LES EMPLOYÉS -->
+    <div class="chart-card full-width">
+      <div class="chart-header">
+        <h3>📋 Tous les employés</h3>
+        <span class="chart-info">{{ employees.length }} employés</span>
+      </div>
+      <div class="employees-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Employé</th>
+              <th>Département</th>
+              <th>Tickets servis</th>
+              <th>Temps service (min)</th>
+              <th>Attente client (min)</th>
+              <th>Performance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let emp of employees" (click)="selectEmployee(emp)">
+              <td>
+                <div class="employee-cell">
+                  <div class="employee-avatar">{{ emp.name.charAt(0) }}</div>
+                  <div>
+                    <div class="employee-name">{{ emp.name }}</div>
+                    <div class="employee-login">{{ emp.loginName }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ emp.departmentName || '-' }}</td>
+              <td class="text-center">{{ emp.ticketsServed }}</td>
+              <td class="text-center" [style.color]="getServiceTimeColor(emp.avgServiceTime)">
+                {{ formatTime(emp.avgServiceTime) }}
+              </td>
+              <td class="text-center">{{ formatTime(emp.avgCustomerWait) }}</td>
+              <td>
+                <span class="performance-badge" [style.backgroundColor]="getPerformanceColor(emp.ticketsServed)">
+                  {{ getPerformanceLevel(emp.ticketsServed) }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Live Info -->
+    <div class="live-info">
+      <div class="live-dot"></div>
+      <span>Données temps réel</span>
+      <span class="live-interval">🔄 Màj 30s</span>
+      <span class="live-time">{{ currentTime | date:'HH:mm:ss' }}</span>
+    </div>
+  </div>
+</div>
